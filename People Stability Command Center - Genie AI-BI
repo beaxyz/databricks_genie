@@ -1,0 +1,252 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "01f10d7b2827112e8fd4dfa215f163c7",
+        "question": [
+          "When did regrettable attrition first exceed its normal 1.1-1.4% band, and how high did it get in January 2026?"
+        ]
+      },
+      {
+        "id": "01f10d7b28271edc915225736e8fb5fa",
+        "question": [
+          "Which region, department, and job levels contributed most to the January 2026 attrition spike, and how did other segments compare?"
+        ]
+      },
+      {
+        "id": "01f10d7b28281890a3cf89607b277213",
+        "question": [
+          "Did sick leave rise in the same month as attrition, and how much of the increase is explained by EMEA Customer Support?"
+        ]
+      },
+      {
+        "id": "01f10d7b2829113cbce88a50fd663ff0",
+        "question": [
+          "Which managers in EMEA Customer Support exceeded a span-of-control threshold (e.g., 12 direct reports) after 2026-01-05, and how did their teams attrition and leave change?"
+        ]
+      },
+      {
+        "id": "01f10d7b282919c4a5b6906f36fd123e",
+        "question": [
+          "How did headcount, hires, and terminations trend over the last 24 months, and where are we still below the pre-reorg baseline?"
+        ]
+      },
+      {
+        "id": "01f10d7b282c15a39d4e12c119d391ad",
+        "question": [
+          "What is the salary distribution (p25/p50/p75) by job level and department, and did compensation changes correlate with exits in the affected segment?"
+        ]
+      },
+      {
+        "id": "01f10d7b28301f7b97695ef3ce2b9539",
+        "question": [
+          "How many internal moves and promotions occurred in the last 6 months, and did internal mobility increase after the February 3 remediation?"
+        ]
+      },
+      {
+        "id": "01f10d7b28311de4aea4033b43bdb75b",
+        "question": [
+          "Which leave types drove the January sick leave rate increase (Sick vs Other), and did approval status or late approvals change?"
+        ]
+      },
+      {
+        "id": "01f10d7b28321672bf130510638de174",
+        "question": [
+          "What is the estimated annualized cost impact of the January-February attrition and absence increase, and which departments account for most of it?"
+        ]
+      },
+      {
+        "id": "01f10d7b28321e47a94c1fecba137d4a",
+        "question": [
+          "How many employees changed managers due to the 2026-01-05 reorg, and what were the downstream changes in absence and exits for those employees?"
+        ]
+      },
+      {
+        "id": "01f10d7b283316b59f031a5008fc1d70",
+        "question": [
+          "Which managers improved most after the 2026-02-03 remediation (span reduced, attrition stabilized), and what is the week-over-week trend?"
+        ]
+      },
+      {
+        "id": "01f10d7b2834105f9ecd65c94b017819",
+        "question": [
+          "Using the Manager Playbook, what is the recommended manager action plan when span of control exceeds 12 and sick leave rises above 3.5% in the same month (coverage planning, HRBP escalation, and employee check-ins)?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_dim_date"
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_dim_employee"
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_dim_org"
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_fact_absence_monthly"
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_fact_compensation_monthly"
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_fact_headcount_snapshot",
+        "column_configs": [
+          {
+            "column_name": "active_headcount"
+          }
+        ]
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_fact_internal_mobility"
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_fact_manager_span_monthly"
+      },
+      {
+        "identifier": "demo_generator.beatrice_liew_people_demo.gold_org_event_timeline"
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "01f10d7b284710e0aeacd01ee9f27aa3",
+        "content": [
+          "This Genie space supports the NorthBridge Health Systems (people_demo) workforce-stability investigation, focused on the Jan 2026 spike in regrettable attrition and sick leave, and its linkage to the 2026-01-05 EMEA Customer Support reorg and 2026-02-03 remediation.\n",
+          "\n",
+          "Data model (gold-first):\n",
+          "- Use gold_fact_headcount_snapshot for headcount, hires, terminations, attrition_rate, regrettable_attrition_rate (monthly, sliceable by region/department/job_level/employment_type).\n",
+          "- Use gold_fact_absence_monthly for sick_leave_rate and total_leave_rate (monthly, sliceable by region/department/job_level/employment_type).\n",
+          "- Use gold_fact_manager_span_monthly for manager span-of-control and over_capacity_12_flag (monthly, manager_id grain).\n",
+          "- Use gold_fact_internal_mobility for transfers/promotions/manager_changes (monthly).\n",
+          "- Use gold_fact_compensation_monthly for employee-month salary trend and distributions.\n",
+          "- Use gold_org_event_timeline to anchor KPI changes to dated events (root cause markers).\n",
+          "\n",
+          "Business logic notes:\n",
+          "- Monthly rates are best computed as SUM(numerator) / SUM(denominator) across selected slices (to avoid averaging pre-computed rates across small groups).\n",
+          "- paid_hours_proxy in absence is derived from active FTE; sick_leave_rate = sick_leave_hours / paid_hours_proxy.\n",
+          "- The anomaly is concentrated in Region='EMEA', Department='CustomerSupport', Job Levels L2-L3, beginning Jan 2026.\n",
+          "\n",
+          "Data quality considerations:\n",
+          "- Some org slices have low headcount (including zeros); protect rate calculations with NULLIF to avoid divide-by-zero.\n",
+          "- Manager_id can be null for a small executive set; manager span analyses should filter out null manager_id where appropriate.\n",
+          "\n",
+          "Use gold tables for executive KPIs and trends; if deeper drill-through is needed, add silver_leave_events/silver_employee_movements/silver_terminations later to explain specific employees, leave events, and termination reasons."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "01f10d7b285d1c79a0cf6fa72f5c9f0e",
+        "question": [
+          "Regrettable attrition trend (monthly)"
+        ],
+        "sql": [
+          "-- Regrettable attrition rate by month (overall or filtered by region/department/job_level/employment_type)\n",
+          "SELECT\n",
+          "  month_start,\n",
+          "  SUM(regrettable_terminations) AS regrettable_terminations,\n",
+          "  SUM(terminations) AS terminations,\n",
+          "  SUM(active_headcount) AS active_headcount,\n",
+          "  SUM(regrettable_terminations) / NULLIF(SUM(active_headcount), 0) AS regrettable_attrition_rate_proxy\n",
+          "FROM demo_generator.beatrice_liew_people_demo.gold_fact_headcount_snapshot\n",
+          "WHERE month_start >= date_trunc('month', add_months(current_date(), -24))\n",
+          "GROUP BY month_start\n",
+          "ORDER BY month_start;"
+        ]
+      },
+      {
+        "id": "01f10d7b287119f79147a8d0b8343154",
+        "question": [
+          "Jan 2026 drivers: Region x Department contribution"
+        ],
+        "sql": [
+          "-- Identify which region/department contributed most to Jan 2026 regrettable exits\n",
+          "SELECT\n",
+          "  region,\n",
+          "  department,\n",
+          "  SUM(regrettable_terminations) AS regrettable_terminations,\n",
+          "  SUM(active_headcount) AS active_headcount,\n",
+          "  SUM(regrettable_terminations) / NULLIF(SUM(active_headcount), 0) AS regrettable_attrition_rate_proxy\n",
+          "FROM demo_generator.beatrice_liew_people_demo.gold_fact_headcount_snapshot\n",
+          "WHERE month_start = TIMESTAMP('2026-01-01')\n",
+          "GROUP BY region, department\n",
+          "ORDER BY regrettable_terminations DESC;"
+        ]
+      },
+      {
+        "id": "01f10d7b288410feb07ea566662b7f8d",
+        "question": [
+          "Sick leave rate trend + isolate EMEA Customer Support L2-L3"
+        ],
+        "sql": [
+          "-- Sick leave rate trend for a segment (example: EMEA CustomerSupport L2-L3)\n",
+          "SELECT\n",
+          "  month_start,\n",
+          "  SUM(sick_leave_hours) AS sick_leave_hours,\n",
+          "  SUM(paid_hours_proxy) AS paid_hours_proxy,\n",
+          "  SUM(sick_leave_hours) / NULLIF(SUM(paid_hours_proxy), 0) AS sick_leave_rate\n",
+          "FROM demo_generator.beatrice_liew_people_demo.gold_fact_absence_monthly\n",
+          "WHERE region = 'EMEA'\n",
+          "  AND department = 'CustomerSupport'\n",
+          "  AND job_level IN ('L2','L3')\n",
+          "GROUP BY month_start\n",
+          "ORDER BY month_start;"
+        ]
+      },
+      {
+        "id": "01f10d7b2898108f9f42db02b69a4b03",
+        "question": [
+          "Managers over capacity (>=12) and their direct-report counts"
+        ],
+        "sql": [
+          "-- Find managers over capacity in/after Jan 2026 and trend their span\n",
+          "SELECT\n",
+          "  month_start,\n",
+          "  manager_id,\n",
+          "  manager_region,\n",
+          "  manager_department,\n",
+          "  direct_reports,\n",
+          "  over_capacity_12_flag\n",
+          "FROM demo_generator.beatrice_liew_people_demo.gold_fact_manager_span_monthly\n",
+          "WHERE month_start >= TIMESTAMP('2025-11-01')\n",
+          "  AND manager_region = 'EMEA'\n",
+          "  AND manager_department = 'CustomerSupport'\n",
+          "  AND over_capacity_12_flag = TRUE\n",
+          "ORDER BY month_start, direct_reports DESC;"
+        ]
+      },
+      {
+        "id": "01f10d7b28ad141482b0616689336e84",
+        "question": [
+          "Align KPI shifts to org events (root-cause timeline)"
+        ],
+        "sql": [
+          "-- Join org events to monthly KPIs for context around Jan-Feb 2026\n",
+          "SELECT\n",
+          "  e.event_date,\n",
+          "  e.event_type,\n",
+          "  e.region_scope,\n",
+          "  e.department_scope,\n",
+          "  e.description,\n",
+          "  k.month_start,\n",
+          "  SUM(k.regrettable_terminations) AS regrettable_terminations,\n",
+          "  SUM(k.regrettable_attrition_rate) AS regrettable_attrition_rate_sum\n",
+          "FROM demo_generator.beatrice_liew_people_demo.gold_org_event_timeline e\n",
+          "LEFT JOIN demo_generator.beatrice_liew_people_demo.gold_fact_headcount_snapshot k\n",
+          "  ON k.month_start = e.event_month\n",
+          "  AND (e.region_scope = 'Global' OR k.region = e.region_scope)\n",
+          "  AND (e.department_scope = 'All' OR k.department = e.department_scope)\n",
+          "WHERE e.event_date >= DATE('2025-12-01')\n",
+          "GROUP BY e.event_date, e.event_type, e.region_scope, e.department_scope, e.description, k.month_start\n",
+          "ORDER BY e.event_date, k.month_start;"
+        ]
+      }
+    ]
+  }
+}

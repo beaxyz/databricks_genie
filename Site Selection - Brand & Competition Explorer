@@ -1,0 +1,125 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "085763b3d21b4e78b6e1d727970844d3",
+        "question": [
+          "Find all Starbucks locations within the city boundary of London, GB"
+        ]
+      },
+      {
+        "id": "23d6226c89484bd787023ffb4d739d5f",
+        "question": [
+          "List distinct brand_name_primary for hotels within the Manchester, GB city polygon"
+        ]
+      },
+      {
+        "id": "2df3ef39a7564823bba4410a078d77df",
+        "question": [
+          "Count businesses by basic_category within the London, GB city polygon"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "beatrice_liew.geospatial.analyses"
+      },
+      {
+        "identifier": "beatrice_liew.geospatial.analysis_brand_profiles"
+      },
+      {
+        "identifier": "beatrice_liew.geospatial.analysis_competitors"
+      },
+      {
+        "identifier": "beatrice_liew.geospatial.analysis_fingerprints"
+      },
+      {
+        "identifier": "beatrice_liew.geospatial.analysis_hexagons"
+      },
+      {
+        "identifier": "beatrice_liew.geospatial.gold_cities"
+      },
+      {
+        "identifier": "beatrice_liew.geospatial.gold_places_enriched"
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "e4c4d922d70e46c597d2032f9c5242e0",
+        "content": [
+          "CITY/LOCATION FILTERING — use H3 polygon fill for fast spatial queries:\n",
+          "\n",
+          "Step 1: Build the set of H3 cells covering the city polygon (CTE). Filter gold_cities by both country AND city_name to pick the right polygon.\n",
+          "Step 2: JOIN gold_places_enriched to gold_cities on TRIM(p.country) = TRIM(c.country) AND c.city_name = '{city}'.\n",
+          "Step 3: The H3 cell membership check MUST come first as the primary WHERE predicate — this is the fast filter.\n",
+          "\n",
+          "Pattern (replace {city}, {country}, {resolution}):\n",
+          "  WITH city_h3 AS (\n",
+          "      SELECT explode(h3_polyfillash3(\n",
+          "          c.geom_wkt, {resolution}\n",
+          "      )) AS h3_cell\n",
+          "      FROM beatrice_liew.geospatial.gold_cities c\n",
+          "      WHERE c.country = '{country}'\n",
+          "        AND c.city_name = '{city}'\n",
+          "  )\n",
+          "  SELECT p.*, h3_h3tostring(\n",
+          "      h3_longlatash3(p.lon, p.lat, {resolution})\n",
+          "  ) AS h3_cell\n",
+          "  FROM beatrice_liew.geospatial.gold_places_enriched p\n",
+          "  WHERE h3_longlatash3(p.lon, p.lat, {resolution})\n",
+          "        IN (SELECT h3_cell FROM city_h3)\n",
+          "    AND p.lon IS NOT NULL AND p.lat IS NOT NULL\n",
+          "\n",
+          "NEVER use ST_CONTAINS to filter individual POIs row-by-row — it is too slow.\n",
+          "NEVER filter by the locality text column — it is unreliable (e.g. London POIs may have locality = 'Westminster', 'Camden', etc.)\n",
+          "\n",
+          "H3 OUTPUT: always return h3 as hex string via h3_h3tostring(h3_longlatash3(lon, lat, {resolution})) AS h3_cell\n",
+          "\n",
+          "BRAND MATCHING: match on brand_name_primary (ILIKE) first, fall back to poi_primary_name ILIKE. Use OR:\n",
+          "  (p.brand_name_primary ILIKE '%Brand%' OR p.poi_primary_name ILIKE '%Brand%')\n",
+          "\n",
+          "ANALYSIS RESULTS — The app persists analysis outcomes to Delta tables. Each analysis run has a unique analysis_id.\n",
+          "\n",
+          "Key tables:\n",
+          "  beatrice_liew.geospatial.analyses — registry of all runs (brand, city, parameters, timestamps)\n",
+          "  beatrice_liew.geospatial.analysis_hexagons — scored H3 hexagons with similarity and opportunity scores\n",
+          "  beatrice_liew.geospatial.analysis_brand_profiles — average POI/building category breakdown per analysis\n",
+          "  beatrice_liew.geospatial.analysis_fingerprints — per-hexagon category comparison with LLM insights\n",
+          "  beatrice_liew.geospatial.analysis_competitors — competitor POIs found in high-similarity cells\n",
+          "\n",
+          "To query a specific analysis, always filter by analysis_id. Join analysis_hexagons to analyses on analysis_id to get the brand/city context.\n",
+          "Example: SELECT h.hex_id, h.similarity FROM beatrice_liew.geospatial.analysis_hexagons h JOIN beatrice_liew.geospatial.analyses a ON a.analysis_id = h.analysis_id WHERE a.brand_input_value ILIKE '%Starbucks%' ORDER BY h.similarity DESC LIMIT 10\n"
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "a380b5c5afe440b7967870d5995a240a",
+        "question": [
+          "Find all Starbucks locations within the city boundary of London, GB. Return poi_id, poi_primary_name, basic_category, brand_name_primary, lon, lat, h3_cell"
+        ],
+        "sql": [
+          "WITH city_h3 AS (\n",
+          "    SELECT explode(h3_polyfillash3(\n",
+          "        geom_wkt, 9\n",
+          "    )) AS h3_cell\n",
+          "    FROM beatrice_liew.geospatial.gold_cities\n",
+          "    WHERE country = 'GB'\n",
+          "      AND city_name = 'London'\n",
+          ")\n",
+          "SELECT p.poi_id, p.poi_primary_name, p.basic_category, p.brand_name_primary, p.lon, p.lat,\n",
+          "       h3_h3tostring(h3_longlatash3(p.lon, p.lat, 9)) AS h3_cell\n",
+          "FROM beatrice_liew.geospatial.gold_places_enriched p\n",
+          "WHERE h3_longlatash3(p.lon, p.lat, 9) IN (SELECT h3_cell FROM city_h3)\n",
+          "  AND (p.brand_name_primary ILIKE '%Starbucks%' OR p.poi_primary_name ILIKE '%Starbucks%')\n",
+          "  AND p.lon IS NOT NULL AND p.lat IS NOT NULL\n"
+        ]
+      }
+    ]
+  }
+}

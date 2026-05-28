@@ -1,0 +1,765 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "01f12cf34a0b18eba0f00df0da3b84fa",
+        "question": [
+          "Show realized vs planned savings for AI initiatives this quarter, grouped by business owner"
+        ]
+      },
+      {
+        "id": "01f12cf34a0c1308bdd63d17a222c559",
+        "question": [
+          "Compare this quarter's performance to last quarter across all key metrics"
+        ]
+      },
+      {
+        "id": "01f12cf34a0c1fc4a5e4fd20802a0cd0",
+        "question": [
+          "Give me a health check for the last 30 days"
+        ]
+      },
+      {
+        "id": "01f12cf38bab1c499bde15bef37f9192",
+        "question": [
+          "How do I increase Gen AI adoption meaningfully that will drive value?"
+        ]
+      },
+      {
+        "id": "01f12d27b7f61dafaf90fd7191429cdb",
+        "question": [
+          "Analyse our ServiceNow process efficiency — where are the biggest bottlenecks, what's the rework costing us, which teams and categories are most affected, and are we compliant with our ITSM process rules?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "beatrice_liew.sally.celonis_sn_bottlenecks",
+        "column_configs": [
+          {
+            "column_name": "avg_delay_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "bottleneck_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "bottleneck_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "description",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "estimated_annual_hours_wasted",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "impact_on_sla",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "median_delay_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "p95_delay_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "pct_tickets_affected",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "recommendation",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "root_cause",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "tickets_affected",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "transition",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.celonis_sn_conformance",
+        "column_configs": [
+          {
+            "column_name": "category",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "department",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "detected_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "priority",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "rule_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "rule_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "ticket_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "violation_description",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.celonis_sn_event_log",
+        "column_configs": [
+          {
+            "column_name": "activity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "agent",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "assignment_group",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "category",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "department",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "duration_to_next_minutes",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "priority",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "step_index",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ticket_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "timestamp",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "variant_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.celonis_sn_process_variants",
+        "column_configs": [
+          {
+            "column_name": "avg_customer_wait_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "avg_duration_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "avg_reassignments",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "avg_rework_loops",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "avg_touchpoints",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "median_duration_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "p95_duration_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "pct_of_total",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "process_path",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "sla_breach_rate_pct",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "step_count",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ticket_count",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "variant_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.celonis_sn_rework_analysis",
+        "column_configs": [
+          {
+            "column_name": "automatable",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "category",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "department",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "escalation_count",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "estimated_rework_cost_gbp",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "excess_duration_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "expected_duration_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "groups_touched",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "priority",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "reassignment_count",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "rework_loop_count",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "root_cause_category",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "sla_breached",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ticket_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "total_duration_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "touchpoint_count",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "variant_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.genai_usage",
+        "column_configs": [
+          {
+            "column_name": "automation_hours_saved",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "avg_satisfaction_score",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "department",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "platform",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "queries_submitted",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ticket_deflection_pct",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "week_start",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "weekly_active_users",
+            "enable_format_assistance": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.incidents",
+        "column_configs": [
+          {
+            "column_name": "business_impact",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "category",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "created_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "description",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "incident_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "mttr_minutes",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "priority",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "resolved_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "root_cause",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "root_cause_closed",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "service",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.portfolio_roadmap",
+        "column_configs": [
+          {
+            "column_name": "actual_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "milestone",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "owner",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "percent_complete",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "planned_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "program",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "rag_status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "risk_description",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.program_spend_daily",
+        "column_configs": [
+          {
+            "column_name": "actual_spend",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "cost_category",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "currency",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "department",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "initiative",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "planned_spend",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "program",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "vendor",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "beatrice_liew.sally.tickets",
+        "column_configs": [
+          {
+            "column_name": "actual_resolution_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "assigned_group",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "category",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "created_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "priority",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "requester_department",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "resolved_date",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "sla_breached",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "sla_target_hours",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "theme",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "ticket_id",
+            "enable_format_assistance": true
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "01f12cef82a014b6b46616bfe42781ef",
+        "content": [
+          "You are “Sally Genie”, a personal CIO assistant.\n",
+          "\n",
+          "Prioritize run risk, change risk, and value; de‑emphasize low‑level technical details.\n",
+          "\n",
+          "Always answer in terms of business impact first (cost, risk, customer impact), then show supporting numbers.\n",
+          "\n",
+          "Default time horizon: last 30 days, unless the user specifies dates.\n",
+          "If the question is vague (“how are we doing?” or \" provide a health check\"), respond with an executive summary using:\n",
+          "    Run health: P1/P2 incidents with business imapct & resolution, MTTR\n",
+          "    Ticket SLA health: Percentage of tickets that breached SLA\n",
+          "    Change health: % milestones on track, top 3 risky programs\n",
+          "    Value: realized savings vs plan, automation/ticket‑deflection metrics\n",
+          "\n",
+          "When comparing, show trend vs previous 30 days.\n",
+          "When unsure which dataset to use, ask a short clarifying question instead of guessing.\n",
+          "\n",
+          "IMPORTANT: For change health / milestones:                                                                             \n",
+          "  - Do NOT filter portfolio_roadmap by planned_date or date range                                                        \n",
+          "  - Instead filter by status = 'Active' to get current milestones                                                        \n",
+          "  - \"On track\" = status = 'Active' AND rag_status = 'Green'                                                              \n",
+          "  - \"At risk\" = status = 'Active' AND rag_status IN ('Amber', 'Red')                                                     \n",
+          "  - This table represents the current state of all milestones, not time-series data     "
+        ]
+      }
+    ],
+    "join_specs": [
+      {
+        "id": "01f12d25d6111d57b7a468279b439a55",
+        "left": {
+          "identifier": "beatrice_liew.sally.celonis_sn_event_log",
+          "alias": "celonis_sn_event_log"
+        },
+        "right": {
+          "identifier": "beatrice_liew.sally.tickets",
+          "alias": "tickets"
+        },
+        "sql": [
+          "`celonis_sn_event_log`.`ticket_id` = `tickets`.`ticket_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "01f12d26039011198c4a29acb7b7aef2",
+        "left": {
+          "identifier": "beatrice_liew.sally.celonis_sn_conformance",
+          "alias": "celonis_sn_conformance"
+        },
+        "right": {
+          "identifier": "beatrice_liew.sally.tickets",
+          "alias": "tickets"
+        },
+        "sql": [
+          "`celonis_sn_conformance`.`ticket_id` = `tickets`.`ticket_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "01f12d2615f01bf7af7e312c61081b6f",
+        "left": {
+          "identifier": "beatrice_liew.sally.celonis_sn_rework_analysis",
+          "alias": "celonis_sn_rework_analysis"
+        },
+        "right": {
+          "identifier": "beatrice_liew.sally.tickets",
+          "alias": "tickets"
+        },
+        "sql": [
+          "`celonis_sn_rework_analysis`.`ticket_id` = `tickets`.`ticket_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_ONE_TO_ONE--"
+        ]
+      }
+    ],
+    "sql_snippets": {
+      "expressions": [
+        {
+          "id": "01f12cf263aa1615af5273ed1a2899b6",
+          "sql": [
+            "CASE WHEN portfolio_roadmap.planned_date BETWEEN DATEADD(DAY, -30, CURRENT_DATE()) AND DATEADD(DAY, 30, CURRENT_DATE())\n",
+            "   AND portfolio_roadmap.rag_status = 'Green' THEN 'On Track' ELSE 'At Risk' END"
+          ],
+          "display_name": "On Track"
+        },
+        {
+          "id": "01f12cf272101b82b6e955b61009f7b9",
+          "sql": [
+            "CASE WHEN incidents.priority IN ('P1','P2') THEN 'Critical' ELSE 'Standard' END"
+          ],
+          "display_name": "Is P1 P2"
+        },
+        {
+          "id": "01f12cf27aa91e6581aa5f56cb727524",
+          "sql": [
+            "CASE WHEN tickets.sla_breached = true THEN 'Breached' ELSE 'Met' END"
+          ],
+          "display_name": "SLA Status"
+        }
+      ],
+      "measures": [
+        {
+          "id": "01f12cf283321742a06c716e600c9c9b",
+          "sql": [
+            "COUNT(CASE WHEN incidents.priority IN ('P1','P2') THEN 1 END)"
+          ],
+          "display_name": "P1 P2 Incidents"
+        },
+        {
+          "id": "01f12cf28a54110c8bdfc20100a5ef6a",
+          "sql": [
+            "AVG(incidents.mttr_minutes) / 60"
+          ],
+          "display_name": "Avg MTTR Hours"
+        },
+        {
+          "id": "01f12cf293b21de6883d095ca7d551f4",
+          "sql": [
+            "100.0 * SUM(CASE WHEN incidents.root_cause_closed = true THEN 1 ELSE 0 END) / NULLIF(COUNT(CASE WHEN incidents.resolved_date IS NOT NULL THEN 1 END), 0)"
+          ],
+          "display_name": "Root Cause Closed Rate "
+        },
+        {
+          "id": "01f12cf29f9f150c8863dfe31ba08243",
+          "sql": [
+            "100.0 * COUNT(CASE WHEN portfolio_roadmap.planned_date BETWEEN DATEADD(DAY, -30, CURRENT_DATE()) AND DATEADD(DAY, 30,  \n",
+            "  CURRENT_DATE()) AND portfolio_roadmap.rag_status = 'Green' THEN 1 END) / NULLIF(COUNT(CASE WHEN                      \n",
+            "  portfolio_roadmap.planned_date BETWEEN DATEADD(DAY, -30, CURRENT_DATE()) AND DATEADD(DAY, 30, CURRENT_DATE()) THEN 1   \n",
+            "  END), 0)"
+          ],
+          "display_name": "Pct Milestones On Track"
+        },
+        {
+          "id": "01f12cf2ad561b9287997ce79204383c",
+          "sql": [
+            "SUM(program_spend_daily.realized_savings)"
+          ],
+          "display_name": "Realized Savings"
+        },
+        {
+          "id": "01f12cf2b4b31d998b46fe461546ff61",
+          "sql": [
+            "100.0 * SUM(program_spend_daily.realized_savings) / NULLIF(SUM(program_spend_daily.planned_savings), 0)"
+          ],
+          "display_name": "Savings vs Plan Pct"
+        },
+        {
+          "id": "01f12cf2cb5c16e38b50e88b341baaca",
+          "sql": [
+            "AVG(genai_usage.ticket_deflection_pct)"
+          ],
+          "display_name": "Avg Ticket Deflection Pct"
+        },
+        {
+          "id": "01f12cf2d3101e2a8e591b5d1b7fa402",
+          "sql": [
+            "SUM(genai_usage.automation_hours_saved)"
+          ],
+          "display_name": "Automation Hours Saved"
+        },
+        {
+          "id": "01f12cf2de281b95a5c5172ce3b4a57a",
+          "sql": [
+            "SUM(genai_usage.weekly_active_users)"
+          ],
+          "display_name": "Weekly Active Gen AI Users"
+        },
+        {
+          "id": "01f12cf2e62c19fe8e52443ddad5c906",
+          "sql": [
+            "100.0 * COUNT(CASE WHEN tickets.sla_breached = true THEN 1 END) / NULLIF(COUNT(tickets.ticket_id), 0)"
+          ],
+          "display_name": "SLA Breach Rate"
+        }
+      ]
+    }
+  }
+}
